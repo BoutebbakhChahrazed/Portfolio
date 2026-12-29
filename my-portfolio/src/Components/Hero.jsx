@@ -1,157 +1,157 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Button } from "@heroui/react";
+import { useRef } from "react";
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 
 export const Hero = () => {
-  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0, visible: false });
-  const [colorIndex, setColorIndex] = useState(0);
-  let movementTimer = null;
+  const sectionRef = useRef(null);
+  const shouldReduceMotion = useReducedMotion();
 
-  const colors = [
-    'rgba(244, 114, 182, 0.2)',
-    'rgba(192, 132, 252, 0.2)',
-    'rgba(147, 197, 253, 0.2)',
-  ];
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (cursorPos.visible) {
-        setColorIndex((prev) => (prev + 1) % colors.length);
-      }
-    }, 2000);
-    return () => clearInterval(interval);
-  }, [cursorPos.visible]);
+  // Subtle editorial typography shift as the user scrolls
+  const italicShift = useTransform(
+    scrollYProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [0, 48]
+  );
 
-  const handleMouseMove = (e) => {
-    const x = e.clientX;
-    const y = e.clientY;
-    setCursorPos({ x, y, visible: true });
-
-    clearTimeout(movementTimer);
-    movementTimer = setTimeout(() => {
-      setCursorPos(prev => ({ ...prev, visible: false }));
-    }, 300);
-  };
-
-  const scrollToContact = () => {
-    const contactSection = document.getElementById('contact');
-    if (contactSection) {
-      contactSection.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const scrollToProjects = () => {
-    const projectsSection = document.getElementById('projects');
-    if (projectsSection) {
-      projectsSection.scrollIntoView({ behavior: 'smooth' });
+  const scrollToSection = (id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
     }
   };
 
   return (
-    <section 
+    <section
       id="home"
-      className="min-h-[85vh] flex items-center justify-center bg-gradient-to-b from-pink-50/30 via-white to-white relative overflow-hidden cursor-default pt-16 pb-20"
-      onMouseMove={handleMouseMove}
+      ref={sectionRef}
+      className="relative bg-[#F3F4F4] border-b border-[#2C2C2C]/15 overflow-hidden"
     >
-      {/* Subtle cursor follow glow */}
-      <div 
-        className="fixed pointer-events-none transform -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{
-          left: `${cursorPos.x}px`,
-          top: `${cursorPos.y}px`,
-          width: '180px',
-          height: '180px',
-          background: `radial-gradient(circle, ${colors[colorIndex]} 0%, transparent 70%)`,
-          transition: 'opacity 0.3s, background 0.8s',
-          opacity: cursorPos.visible ? 1 : 0,
-          zIndex: 10
-        }}
-      />
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-10 pb-16 sm:pt-14 sm:pb-24">
+        {/* Top Editorial Metadata Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-10 sm:mb-14 border-b border-[#2C2C2C]/15 font-mono-label text-[11px] uppercase tracking-[0.14em] text-[#595959]">
+          <div className="flex items-center gap-3">
+            <span className="text-[#853953] font-medium">Folio / 2026</span>
+            <span aria-hidden="true">—</span>
+            <span>Data Science &amp; AI Engineer</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#853953]" aria-hidden="true" />
+            <span>Constantine, Algeria • Open to Remote &amp; Global Roles</span>
+          </div>
+        </div>
 
-      <div className="text-center relative z-20 px-4 max-w-3xl mx-auto">
-        {/* Clean pill badge */}
-        <motion.div
-          initial={{ y: 15, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.4 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-50 border border-pink-100 text-pink-700 text-xs font-semibold mb-6 tracking-wide"
-        >
-          <span className="w-2 h-2 rounded-full bg-pink-500"></span>
-          Data Science &amp; AI Engineer
-        </motion.div>
+        {/* Asymmetric 12-Column Editorial Spread */}
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+          {/* Primary Display Statement (Cols 1-8) */}
+          <div className="lg:col-span-8">
+            <motion.h1
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="text-4xl sm:text-6xl lg:text-[4.6rem] xl:text-[5.25rem] font-semibold text-[#2C2C2C] tracking-[-0.03em] leading-[1.03]"
+            >
+              Engineering{" "}
+              <motion.span
+                style={{ x: italicShift }}
+                className="inline-block font-serif-display italic font-normal text-[#853953] text-[1.12em] pr-2"
+              >
+                intelligent
+              </motion.span>
+              <br className="hidden sm:block" />
+              data pipelines from
+              <br />
+              raw sensors to cloud.
+            </motion.h1>
+          </div>
 
-        {/* Main Heading with clean accent */}
-        <motion.h1
-          initial={{ y: 15, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-          className="text-4xl sm:text-6xl md:text-7xl font-extrabold text-gray-900 tracking-tight leading-tight mb-6"
-        >
-          Hi, I'm{" "}
-          <span className="bg-gradient-to-r from-pink-500 via-purple-600 to-violet-600 bg-clip-text text-transparent">
-            Chahrazed Boutebbakh
-          </span>
-        </motion.h1>
-
-        {/* Clean accent line */}
-        <div className="w-16 h-1 bg-gradient-to-r from-pink-400 to-violet-500 mx-auto rounded-full mb-6"></div>
-
-        {/* Subtitle */}
-        <motion.p
-          initial={{ y: 15, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.4, delay: 0.2 }}
-          className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto mb-6 leading-relaxed"
-        >
-          Specializing in end-to-end data pipelines, AI/ML models, cloud infrastructure (GCP, AWS), and intelligent IoT systems.
-        </motion.p>
-
-        {/* Clean location info */}
-        <motion.p
-          initial={{ y: 15, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.4, delay: 0.25 }}
-          className="text-xs font-medium text-gray-500 mb-8 flex items-center justify-center gap-1.5"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-pink-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          Constantine, Algeria • Open to Global &amp; Remote Opportunities
-        </motion.p>
-
-        {/* Clean Action Buttons */}
-        <motion.div
-          initial={{ y: 15, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.4, delay: 0.3 }}
-          className="flex flex-wrap items-center justify-center gap-3"
-        >
-          <Button
-            onClick={scrollToContact}
-            className="transition-all duration-200 bg-gradient-to-r from-pink-500 to-violet-600 hover:from-pink-600 hover:to-violet-700 text-white px-7 py-2.5 rounded-full shadow-md shadow-pink-100 font-medium text-sm cursor-pointer"
+          {/* Right-Hand Specimen Card (Cols 9-12) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-4 bg-[#612D53] text-[#F3F4F4] p-7 sm:p-8 flex flex-col justify-between gap-6 border border-[#2C2C2C]/15"
           >
-            Get In Touch
-          </Button>
+            <div>
+              <p className="font-mono-label text-[10px] uppercase tracking-[0.16em] text-[#F3F4F4]/70 mb-3">
+                Profile Summary
+              </p>
+              <p className="text-sm sm:text-[15px] leading-relaxed text-[#F3F4F4]/95">
+                Data Science &amp; AI Engineering graduate with hands-on experience
+                across cloud infrastructure (GCP, AWS), containerized deployments
+                (Docker, Kubernetes), databases (SQL, NoSQL, Neo4j), and IoT
+                systems (Arduino, ESP32).
+              </p>
+            </div>
 
-          <Button
-            onClick={scrollToProjects}
-            className="transition-all duration-200 bg-white hover:bg-gray-50 text-gray-800 px-7 py-2.5 rounded-full border border-gray-200 shadow-2xs font-medium text-sm cursor-pointer"
-          >
-            View Projects
-          </Button>
+            <div className="pt-5 border-t border-[#F3F4F4]/20 flex flex-col gap-3">
+              <button
+                type="button"
+                onClick={() => scrollToSection("projects")}
+                className="w-full py-2.5 px-4 bg-[#F3F4F4] text-[#2C2C2C] hover:bg-white text-xs font-mono-label uppercase tracking-wider font-medium flex items-center justify-between transition-colors cursor-pointer"
+              >
+                <span>Explore Selected Work</span>
+                <span aria-hidden="true">↓</span>
+              </button>
 
-          <a
-            href="/resume.pdf"
-            download="Chahrazed_Boutebbakh_CV.pdf"
-            className="inline-flex items-center gap-1.5 px-6 py-2.5 text-pink-600 hover:text-pink-700 bg-pink-50 hover:bg-pink-100/70 rounded-full font-medium text-sm transition-all border border-pink-200"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            Download CV
-          </a>
-        </motion.div>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection("contact")}
+                  className="py-2 px-3 border border-[#F3F4F4]/40 text-[#F3F4F4] hover:bg-[#853953] hover:border-[#853953] text-xs font-mono-label uppercase tracking-wider transition-colors cursor-pointer text-center"
+                >
+                  Contact
+                </button>
+                <a
+                  href={`${import.meta.env.BASE_URL}resume.pdf`}
+                  download="Chahrazed_Boutebbakh_CV.pdf"
+                  className="py-2 px-3 border border-[#F3F4F4]/40 text-[#F3F4F4] hover:bg-[#853953] hover:border-[#853953] text-xs font-mono-label uppercase tracking-wider transition-colors text-center"
+                >
+                  CV (PDF) ↗
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Bottom Architectural Index Strip */}
+        <div className="mt-14 sm:mt-20 pt-6 border-t border-[#2C2C2C]/15 grid grid-cols-2 sm:grid-cols-4 gap-6 text-xs">
+          <div>
+            <span className="block font-mono-label text-[10px] uppercase tracking-wider text-[#595959] mb-1">
+              Core Focus
+            </span>
+            <span className="font-medium text-[#2C2C2C]">
+              ML, RAG &amp; End-to-End Pipelines
+            </span>
+          </div>
+          <div>
+            <span className="block font-mono-label text-[10px] uppercase tracking-wider text-[#595959] mb-1">
+              Infrastructure
+            </span>
+            <span className="font-medium text-[#2C2C2C]">
+              GCP, AWS, Docker &amp; Kubernetes
+            </span>
+          </div>
+          <div>
+            <span className="block font-mono-label text-[10px] uppercase tracking-wider text-[#595959] mb-1">
+              Edge &amp; IoT
+            </span>
+            <span className="font-medium text-[#2C2C2C]">
+              Arduino Portenta &amp; ESP32
+            </span>
+          </div>
+          <div>
+            <span className="block font-mono-label text-[10px] uppercase tracking-wider text-[#595959] mb-1">
+              Academic
+            </span>
+            <span className="font-medium text-[#2C2C2C]">
+              M.Sc. Data Science &amp; AI
+            </span>
+          </div>
+        </div>
       </div>
     </section>
   );

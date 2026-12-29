@@ -1,1 +1,71 @@
 @import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-paper: #F3F4F4;
+    --bg-surface: #FFFFFF;
+    --ink-charcoal: #2C2C2C;
+    --ink-muted: #595959;
+    --accent-berry: #853953;
+    --accent-plum: #612D53;
+    --rule-hairline: rgba(44, 44, 44, 0.14);
+  }
+
+  html {
+    background-color: var(--bg-paper);
+    color: var(--ink-charcoal);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-paper);
+    color: var(--ink-charcoal);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #853953;
+    color: #F3F4F4;
+  }
+
+  :focus-visible {
+    outline: 2px solid #853953;
+    outline-offset: 3px;
+  }
+}
+
+.font-serif-display {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.font-mono-label {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Subtle tactile paper grain overlay */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-grain {
+    opacity: 0.02;
+  }
+}

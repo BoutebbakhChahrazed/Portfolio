@@ -1,45 +1,24 @@
-import * as React from "react";
-import AppBar from "@mui/material/AppBar";
-import Box from "@mui/material/Box";
-import Toolbar from "@mui/material/Toolbar";
-import IconButton from "@mui/material/IconButton";
-import Typography from "@mui/material/Typography";
-import Menu from "@mui/material/Menu";
-import MenuIcon from "@mui/icons-material/Menu";
-import Container from "@mui/material/Container";
-import MenuItem from "@mui/material/MenuItem";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
-const pages = ["About me", "Projects", "Education", "Experience", "Contact me"];
-
-const sectionIdMap = {
-  "About me": "about",
-  "Projects": "projects",
-  "Education": "education",
-  "Experience": "experience",
-  "Contact me": "contact",
-};
+const navItems = [
+  { num: "01", label: "Work", id: "projects" },
+  { num: "02", label: "About", id: "about" },
+  { num: "03", label: "Experience", id: "experience" },
+  { num: "04", label: "Education", id: "education" },
+  { num: "05", label: "Contact", id: "contact" },
+];
 
 function ResponsiveAppBar() {
-  const [anchorElNav, setAnchorElNav] = React.useState(null);
-  const [activeSection, setActiveSection] = React.useState("");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
 
-  const handleOpenNavMenu = (event) => {
-    setAnchorElNav(event.currentTarget);
-  };
-
-  const handleCloseNavMenu = () => {
-    setAnchorElNav(null);
-  };
-
-  const scrollToSection = (page) => {
-    const sectionId = sectionIdMap[page];
-    if (sectionId) {
-      const element = document.getElementById(sectionId);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
+  const scrollToSection = (id) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
     }
-    handleCloseNavMenu();
+    setMobileOpen(false);
   };
 
   const scrollToTop = (e) => {
@@ -48,18 +27,18 @@ function ResponsiveAppBar() {
     if (heroElement) {
       heroElement.scrollIntoView({ behavior: "smooth" });
     }
+    setMobileOpen(false);
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     const handleScroll = () => {
-      const sections = Object.values(sectionIdMap);
       let current = "";
-      for (const id of sections) {
-        const el = document.getElementById(id);
+      for (const item of navItems) {
+        const el = document.getElementById(item.id);
         if (el) {
           const rect = el.getBoundingClientRect();
-          if (rect.top <= 140) {
-            current = id;
+          if (rect.top <= 160) {
+            current = item.id;
           }
         }
       }
@@ -67,162 +46,126 @@ function ResponsiveAppBar() {
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const isActive = (page) => sectionIdMap[page] === activeSection;
-
   return (
-    <AppBar
-      position="sticky"
-      sx={{
-        backgroundColor: "rgba(255, 255, 255, 0.8)",
-        backdropFilter: "blur(12px)",
-        boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
-        borderBottom: "1px solid rgba(244, 114, 182, 0.15)",
-        zIndex: 1100,
-        top: 0,
-      }}
-    >
-      <Container maxWidth="xl">
-        <Toolbar disableGutters sx={{ minHeight: "68px" }}>
-          {/* Logo */}
-          <Box
-            component="a"
-            href="#home"
-            onClick={scrollToTop}
-            sx={{
-              mr: 3,
-              display: { xs: "none", md: "flex" },
-              alignItems: "center",
-              gap: "10px",
-              textDecoration: "none",
-              cursor: "pointer",
-            }}
-          >
-            <span className="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
-            <span className="font-bold text-lg text-gray-900 tracking-tight hover:text-pink-600 transition-colors">
-              Chahrazed<span className="text-pink-500">.</span>
-            </span>
-          </Box>
+    <header className="sticky top-0 z-50 bg-[#F3F4F4]/90 backdrop-blur-md border-b border-[#2C2C2C]/15">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-6">
+        {/* Editorial Brand Mark */}
+        <a
+          href="#home"
+          onClick={scrollToTop}
+          className="group flex items-center gap-3 text-[#2C2C2C] no-underline shrink-0"
+        >
+          <span
+            className="w-2.5 h-2.5 bg-[#853953] transition-transform duration-300 group-hover:rotate-45"
+            aria-hidden="true"
+          />
+          <span className="font-semibold text-sm tracking-[0.14em] uppercase">
+            Chahrazed Boutebbakh
+          </span>
+        </a>
 
-          {/* Mobile menu button */}
-          <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
-            <IconButton
-              size="large"
-              aria-label="open navigation menu"
-              aria-controls="menu-appbar"
-              aria-haspopup="true"
-              onClick={handleOpenNavMenu}
-              sx={{ color: "#374151" }}
-            >
-              <MenuIcon />
-            </IconButton>
-            <Menu
-              id="menu-appbar"
-              anchorEl={anchorElNav}
-              anchorOrigin={{
-                vertical: "bottom",
-                horizontal: "left",
-              }}
-              keepMounted
-              transformOrigin={{
-                vertical: "top",
-                horizontal: "left",
-              }}
-              open={Boolean(anchorElNav)}
-              onClose={handleCloseNavMenu}
-              sx={{
-                display: { xs: "block", md: "none" },
-                "& .MuiPaper-root": {
-                  borderRadius: "16px",
-                  padding: "6px",
-                  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1)",
-                  border: "1px solid #f3f4f6",
-                },
-              }}
-            >
-              {pages.map((page) => (
-                <MenuItem
-                  key={page}
-                  onClick={() => scrollToSection(page)}
-                  sx={{
-                    borderRadius: "10px",
-                    margin: "2px 0",
-                    backgroundColor: isActive(page) ? "#fdf2f8" : "transparent",
-                  }}
-                >
-                  <Typography
-                    sx={{
-                      fontWeight: isActive(page) ? 600 : 500,
-                      color: isActive(page) ? "#db2777" : "#4b5563",
-                      fontSize: "0.9rem",
-                    }}
+        {/* Desktop Navigation */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex items-center gap-7"
+        >
+          {navItems.map((item) => {
+            const active = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+                className={`relative py-1 text-xs tracking-[0.06em] uppercase transition-colors cursor-pointer ${
+                  active
+                    ? "text-[#853953] font-semibold"
+                    : "text-[#2C2C2C]/75 hover:text-[#2C2C2C] font-medium"
+                }`}
+              >
+                <span className="font-mono-label text-[10px] text-[#853953]/70 mr-1.5">
+                  {item.num}
+                </span>
+                <span>{item.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="nav-active-rule"
+                    className="absolute left-0 right-0 -bottom-[21px] h-[2px] bg-[#853953]"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+              </button>
+            );
+          })}
+
+          <a
+            href={`${import.meta.env.BASE_URL}resume.pdf`}
+            download="Chahrazed_Boutebbakh_CV.pdf"
+            className="ml-2 px-4 py-1.5 border border-[#2C2C2C] text-[#2C2C2C] hover:bg-[#612D53] hover:border-[#612D53] hover:text-[#F3F4F4] text-xs font-mono-label uppercase tracking-wider transition-colors duration-200"
+          >
+            CV ↗
+          </a>
+        </nav>
+
+        {/* Mobile Menu Toggle */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-drawer"
+          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          className="md:hidden px-3 py-1.5 border border-[#2C2C2C]/30 text-xs font-mono-label uppercase tracking-wider text-[#2C2C2C] hover:border-[#853953] cursor-pointer"
+        >
+          {mobileOpen ? "Close" : "Menu"}
+        </button>
+      </div>
+
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.nav
+            id="mobile-nav-drawer"
+            aria-label="Mobile navigation"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="md:hidden overflow-hidden border-t border-[#2C2C2C]/15 bg-[#F3F4F4]"
+          >
+            <div className="px-5 py-5 flex flex-col gap-3">
+              {navItems.map((item) => {
+                const active = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => scrollToSection(item.id)}
+                    className={`flex items-baseline justify-between py-2 border-b border-[#2C2C2C]/10 text-left cursor-pointer ${
+                      active ? "text-[#853953] font-semibold" : "text-[#2C2C2C]"
+                    }`}
                   >
-                    {page}
-                  </Typography>
-                </MenuItem>
-              ))}
-            </Menu>
-          </Box>
-
-          {/* Mobile Logo */}
-          <Box
-            component="a"
-            href="#home"
-            onClick={scrollToTop}
-            sx={{
-              display: { xs: "flex", md: "none" },
-              alignItems: "center",
-              gap: "6px",
-              flexGrow: 1,
-              textDecoration: "none",
-            }}
-          >
-            <span className="w-2 h-2 rounded-full bg-pink-500"></span>
-            <span className="font-bold text-base text-gray-900">
-              Chahrazed<span className="text-pink-500">.</span>
-            </span>
-          </Box>
-
-          {/* Desktop menu */}
-          <Box
-            sx={{
-              flexGrow: 1,
-              display: { xs: "none", md: "flex" },
-              justifyContent: "flex-end",
-              alignItems: "center",
-              gap: "4px",
-            }}
-          >
-            {pages.map((page) => {
-              const active = isActive(page);
-              return (
-                <button
-                  key={page}
-                  onClick={() => scrollToSection(page)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 cursor-pointer ${
-                    active
-                      ? "bg-pink-50 text-pink-700 font-semibold"
-                      : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                  }`}
-                >
-                  {page}
-                </button>
-              );
-            })}
-
-            <a
-              href="/resume.pdf"
-              download="Chahrazed_Boutebbakh_CV.pdf"
-              className="ml-4 px-4 py-1.5 rounded-full text-xs font-semibold text-pink-600 border border-pink-200 hover:bg-pink-500 hover:text-white hover:border-pink-500 transition-all shadow-2xs"
-            >
-              Download CV
-            </a>
-          </Box>
-        </Toolbar>
-      </Container>
-    </AppBar>
+                    <span className="text-base font-medium">{item.label}</span>
+                    <span className="font-mono-label text-xs text-[#853953]">
+                      {item.num}
+                    </span>
+                  </button>
+                );
+              })}
+              <a
+                href={`${import.meta.env.BASE_URL}resume.pdf`}
+                download="Chahrazed_Boutebbakh_CV.pdf"
+                className="mt-2 inline-flex items-center justify-center px-4 py-2.5 bg-[#612D53] text-[#F3F4F4] text-xs font-mono-label uppercase tracking-wider"
+              >
+                Download CV (PDF) ↗
+              </a>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </header>
   );
 }
 

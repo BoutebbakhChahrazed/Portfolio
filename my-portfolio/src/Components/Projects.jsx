@@ -1,194 +1,340 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Tooltip } from "@heroui/react";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const projects = [
+  {
+    id: 1,
+    num: "01",
+    title: "PhytoSpectra",
+    subtitle: "Precision Agriculture & Crop-Stress Classification",
+    metric: "94.8% Detection Accuracy",
+    pipeline: "Drone Multispectral Imagery → ESP32 IoT → Cloud Processing → Crop-Stress Classification",
+    description:
+      "Built a full data pipeline from drone multispectral imagery through cloud processing to automated crop-stress classification. Integrated ESP32 IoT to transmit drone-captured imagery to the cloud for processing.",
+    tags: ["ESP32 IoT", "Computer Vision", "Cloud Processing", "Data Pipeline", "Python"],
+    category: "AI/ML",
+    codeUrl: "https://github.com/BoutebbakhChahrazed/Phytospectra",
+  },
+  {
+    id: 2,
+    num: "02",
+    title: "Ussraty",
+    subtitle: "AI Legal Assistant with RAG & Graph Database",
+    metric: "Graph-Native RAG",
+    pipeline: "Legal Articles → CSV & Neo4j Graph → LangChain RAG → Grounded Legal Queries",
+    description:
+      "AI legal assistant built on Retrieval-Augmented Generation (RAG), LangChain, and a Neo4j graph database. Collected and structured legal articles into CSV and graph-native formats for grounded legal queries.",
+    tags: ["RAG", "LangChain", "Neo4j Graph DB", "Python"],
+    category: "Gen AI",
+    codeUrl: "https://github.com/BoutebbakhChahrazed/Ussrati",
+  },
+  {
+    id: 3,
+    num: "03",
+    title: "Raqib AI",
+    subtitle: "Arabic NLP Hate-Speech Detection Tool",
+    metric: "Fine-Tuned AraBERT / DziriBERT",
+    pipeline: "Tweepy / Apify / YouTube APIs → Multi-Source Corpus → AraBERT & DziriBERT Fine-Tuning",
+    description:
+      "NLP hate-speech detection tool fine-tuning AraBERT and DziriBERT on multi-source Arabic and dialectal data collected via Tweepy, Apify, and YouTube APIs.",
+    tags: ["NLP", "AraBERT", "DziriBERT", "PyTorch", "APIs", "Python"],
+    category: "AI/ML",
+    codeUrl: "https://github.com/BoutebbakhChahrazed/raqib.ai",
+  },
+  {
+    id: 4,
+    num: "04",
+    title: "Big Data with PySpark",
+    subtitle: "Distributed Large-Scale Data Processing",
+    metric: "Distributed ETL",
+    pipeline: "Raw Large-Scale Datasets → PySpark Transformations & Actions → Cleaned Output",
+    description:
+      "Applied PySpark transformations and actions to process and clean large-scale datasets with distributed computing efficiency.",
+    tags: ["PySpark", "Big Data", "Distributed Computing", "ETL", "Hadoop"],
+    category: "Data Science",
+    codeUrl: "https://github.com/BoutebbakhChahrazed/bigData",
+  },
+];
+
+const filters = ["All", "AI/ML", "Gen AI", "Data Science"];
 
 export const Projects = () => {
-  const [activeFilter, setActiveFilter] = useState('All');
-  
-  const projects = [
-    {
-      id: 1,
-      title: "PhytoSpectra",
-      subtitle: "Precision Agriculture & Crop-Stress Classification",
-      metric: "94.8% Detection Accuracy",
-      description: "Built a full data pipeline: drone multispectral imagery → cloud processing → automated crop-stress classification. Integrated ESP32 IoT to transmit drone-captured imagery to the cloud for processing.",
-      tags: ["ESP32 IoT", "Computer Vision", "Cloud Processing", "Data Pipeline", "Python"],
-      category: "AI/ML",
-      links: {
-        live: "",
-        code: "https://github.com/BoutebbakhChahrazed"
-      }
-    },
-    {
-      id: 2,
-      title: "Ussraty",
-      subtitle: "AI Legal Assistant with RAG & Graph Database",
-      metric: "Graph-Native RAG",
-      description: "AI legal assistant built on Retrieval-Augmented Generation (RAG), LangChain, and a Neo4j graph database. Collected and structured legal articles into CSV and graph-native formats for grounded legal queries.",
-      tags: ["GenAI / RAG", "LangChain", "Neo4j Graph DB", "Python"],
-      category: "Gen AI",
-      links: {
-        live: "",
-        code: "https://github.com/BoutebbakhChahrazed"
-      }
-    },
-    {
-      id: 3,
-      title: "Raqib AI",
-      subtitle: "Arabic NLP Hate-Speech Detection Engine",
-      metric: "Fine-Tuned AraBERT",
-      description: "NLP hate-speech detection tool fine-tuning AraBERT and DziriBERT on multi-source Arabic and dialectal social datasets harvested via Tweepy, Apify, and YouTube APIs.",
-      tags: ["NLP", "AraBERT", "DziriBERT", "PyTorch", "APIs", "Python"],
-      category: "AI/ML",
-      links: {
-        live: "",
-        code: "https://github.com/BoutebbakhChahrazed"
-      }
-    },
-    {
-      id: 4,
-      title: "Big Data with PySpark",
-      subtitle: "Distributed Large-Scale Data Pipeline & Analytics",
-      metric: "Distributed ETL",
-      description: "Applied PySpark transformations and actions to clean, transform, and map high-volume datasets with distributed processing, data quality assurance, and fault tolerance.",
-      tags: ["PySpark", "Big Data", "Distributed Computing", "ETL", "Hadoop"],
-      category: "Data Science",
-      links: {
-        live: "",
-        code: "https://github.com/BoutebbakhChahrazed"
-      }
+  const [activeFilter, setActiveFilter] = useState("All");
+  const [selectedId, setSelectedId] = useState(projects[0].id);
+
+  const filteredProjects =
+    activeFilter === "All"
+      ? projects
+      : projects.filter((project) => project.category === activeFilter);
+
+  const activeProject =
+    filteredProjects.find((p) => p.id === selectedId) || filteredProjects[0];
+
+  const handleFilterChange = (filter) => {
+    setActiveFilter(filter);
+    const nextList =
+      filter === "All"
+        ? projects
+        : projects.filter((p) => p.category === filter);
+    if (nextList.length > 0 && !nextList.some((p) => p.id === selectedId)) {
+      setSelectedId(nextList[0].id);
     }
-  ];
-
-  const filters = ['All', 'AI/ML', 'Gen AI', 'Data Science'];
-
-  const filteredProjects = activeFilter === 'All' 
-    ? projects 
-    : projects.filter(project => project.category === activeFilter);
+  };
 
   return (
-    <section id="projects" className="py-20 px-4 bg-white">
-      <div className="max-w-6xl mx-auto">
+    <section
+      id="projects"
+      className="py-20 sm:py-28 bg-[#F3F4F4] border-b border-[#2C2C2C]/15"
+    >
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
-            Featured{" "}
-            <span className="bg-gradient-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent">
-              Projects
+        <div className="grid lg:grid-cols-12 gap-8 items-end pb-10 border-b border-[#2C2C2C]/15">
+          <div className="lg:col-span-7">
+            <span className="font-mono-label text-xs uppercase tracking-[0.16em] text-[#853953] block mb-3">
+              01 / Selected Work
             </span>
-          </h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-pink-500 to-violet-500 mx-auto rounded-full mb-4"></div>
-          <p className="text-gray-600 max-w-lg mx-auto text-sm">
-            End-to-end applications demonstrating machine learning, distributed computing, and generative AI systems.
-          </p>
-          
-          {/* Clean Filter Buttons */}
-          <div className="flex flex-wrap justify-center gap-2 mt-8">
+            <h2 className="text-3xl sm:text-5xl font-semibold text-[#2C2C2C] tracking-[-0.02em] leading-tight">
+              Systems built for{" "}
+              <span className="font-serif-display italic font-normal text-[#612D53] text-[1.1em]">
+                precision
+              </span>{" "}
+              and scale.
+            </h2>
+          </div>
+
+          {/* Filter Tabs */}
+          <div
+            className="lg:col-span-5 flex flex-wrap lg:justify-end gap-2"
+            role="tablist"
+            aria-label="Filter projects by category"
+          >
             {filters.map((filter) => {
               const active = activeFilter === filter;
               return (
                 <button
                   key={filter}
-                  onClick={() => setActiveFilter(filter)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleFilterChange(filter)}
+                  className={`relative px-4 py-2 text-xs font-mono-label uppercase tracking-wider transition-colors cursor-pointer ${
                     active
-                      ? 'bg-pink-600 text-white shadow-xs'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? "text-[#F3F4F4]"
+                      : "text-[#2C2C2C]/75 hover:text-[#2C2C2C] border border-[#2C2C2C]/20"
                   }`}
                 >
-                  {filter}
+                  {active && (
+                    <motion.span
+                      layoutId="project-filter-bg"
+                      className="absolute inset-0 bg-[#853953] -z-0"
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative z-10">{filter}</span>
                 </button>
               );
             })}
           </div>
-        </motion.div>
+        </div>
 
-        {/* Projects Grid */}
-        <div className="grid md:grid-cols-2 gap-6">
-          <AnimatePresence mode="wait">
-            {filteredProjects.map((project) => (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.3 }}
-                whileHover={{ y: -4 }}
-                layout
-                className="bg-gray-50/60 rounded-2xl p-6 border border-gray-200/80 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <div>
-                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white border border-gray-200 text-pink-700 inline-block mb-1.5">
-                        {project.category}
+        {/* Interactive Split Composition: Index (Left) + Specimen Preview (Right) */}
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 pt-10 items-start">
+          {/* Left: Numbered Editorial Index */}
+          <div className="lg:col-span-7 divide-y divide-[#2C2C2C]/15 border-b border-[#2C2C2C]/15">
+            {filteredProjects.map((project) => {
+              const isSelected = activeProject?.id === project.id;
+              return (
+                <div
+                  key={project.id}
+                  onMouseEnter={() => setSelectedId(project.id)}
+                  className="group"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(project.id)}
+                    aria-expanded={isSelected}
+                    className={`w-full text-left py-6 sm:py-7 px-3 sm:px-4 transition-colors duration-200 cursor-pointer flex items-start justify-between gap-4 ${
+                      isSelected
+                        ? "bg-white/80"
+                        : "hover:bg-white/40"
+                    }`}
+                  >
+                    <div className="flex items-baseline gap-4 sm:gap-6">
+                      <span
+                        className={`font-mono-label text-xs transition-colors ${
+                          isSelected ? "text-[#853953] font-semibold" : "text-[#595959]"
+                        }`}
+                      >
+                        {project.num}
                       </span>
-                      <h3 className="text-xl font-bold text-gray-900">
-                        {project.title}
-                      </h3>
-                      <p className="text-xs text-gray-500 font-medium">{project.subtitle}</p>
+                      <div>
+                        <div className="flex flex-wrap items-baseline gap-3">
+                          <h3
+                            className={`text-2xl sm:text-3xl font-semibold tracking-tight transition-transform duration-200 ${
+                              isSelected
+                                ? "text-[#612D53] translate-x-1"
+                                : "text-[#2C2C2C] group-hover:translate-x-1"
+                            }`}
+                          >
+                            {project.title}
+                          </h3>
+                          <span className="font-mono-label text-[11px] uppercase tracking-wider text-[#853953]">
+                            {project.category}
+                          </span>
+                        </div>
+                        <p className="text-sm text-[#595959] mt-1">
+                          {project.subtitle}
+                        </p>
+                      </div>
                     </div>
 
-                    <span className="px-2.5 py-1 bg-white border border-pink-200 text-pink-700 text-xs font-bold rounded-lg shrink-0">
-                      {project.metric}
+                    <div className="shrink-0 flex items-center gap-3 pt-1">
+                      <span className="hidden sm:inline-block font-mono-label text-[11px] px-2.5 py-1 border border-[#2C2C2C]/20 text-[#2C2C2C]">
+                        {project.metric}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`text-base transition-transform duration-200 ${
+                          isSelected
+                            ? "text-[#853953] translate-x-1"
+                            : "text-[#595959] group-hover:translate-x-1"
+                        }`}
+                      >
+                        →
+                      </span>
+                    </div>
+                  </button>
+
+                  {/* Mobile-only inline expanded details */}
+                  <div className="lg:hidden">
+                    <AnimatePresence initial={false}>
+                      {isSelected && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.25 }}
+                          className="overflow-hidden bg-[#2C2C2C] text-[#F3F4F4] px-5 py-6"
+                        >
+                          <p className="font-mono-label text-[10px] uppercase tracking-wider text-[#F3F4F4]/70 mb-2">
+                            {project.metric}
+                          </p>
+                          <p className="text-sm leading-relaxed text-[#F3F4F4]/90 mb-4">
+                            {project.description}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5 mb-5">
+                            {project.tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="px-2 py-0.5 text-[11px] font-mono-label border border-[#F3F4F4]/25 text-[#F3F4F4]/90"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                          <a
+                            href={project.codeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 px-4 py-2 bg-[#853953] text-[#F3F4F4] text-xs font-mono-label uppercase tracking-wider"
+                          >
+                            View on GitHub ↗
+                          </a>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Repository Footer Row */}
+            <div className="pt-8 pb-2 flex flex-wrap items-center justify-between gap-4">
+              <span className="text-xs text-[#595959]">
+                All project repositories are hosted on GitHub.
+              </span>
+              <a
+                href="https://github.com/BoutebbakhChahrazed"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono-label text-xs uppercase tracking-wider text-[#853953] hover:text-[#612D53] border-b border-[#853953] pb-0.5 transition-colors"
+              >
+                github.com/BoutebbakhChahrazed ↗
+              </a>
+            </div>
+          </div>
+
+          {/* Right: Sticky Desktop Specimen Preview Panel */}
+          <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24">
+            <AnimatePresence mode="wait">
+              {activeProject && (
+                <motion.article
+                  key={activeProject.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.22, ease: "easeOut" }}
+                  className="bg-[#2C2C2C] text-[#F3F4F4] p-8 xl:p-10 border border-[#2C2C2C]"
+                >
+                  <div className="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-[#F3F4F4]/15">
+                    <span className="font-mono-label text-xs uppercase tracking-[0.14em] text-[#F3F4F4]/70">
+                      Specimen {activeProject.num} — {activeProject.category}
+                    </span>
+                    <span className="font-mono-label text-xs px-2.5 py-1 bg-[#853953] text-[#F3F4F4]">
+                      {activeProject.metric}
                     </span>
                   </div>
 
-                  <p className="text-gray-600 text-sm leading-relaxed mb-5">
-                    {project.description}
+                  <h3 className="font-serif-display text-4xl text-[#F3F4F4] mb-2">
+                    {activeProject.title}
+                  </h3>
+                  <p className="text-sm text-[#F3F4F4]/75 mb-6">
+                    {activeProject.subtitle}
                   </p>
 
-                  <div className="flex flex-wrap gap-1.5 mb-6">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-2.5 py-0.5 bg-white border border-gray-200 text-gray-700 rounded-md text-xs font-medium"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+                  {/* Pipeline Flow */}
+                  <div className="p-4 bg-[#612D53]/45 border border-[#F3F4F4]/15 mb-6">
+                    <span className="block font-mono-label text-[10px] uppercase tracking-wider text-[#F3F4F4]/65 mb-1.5">
+                      Architecture Flow
+                    </span>
+                    <p className="font-mono-label text-xs leading-relaxed text-[#F3F4F4]/95">
+                      {activeProject.pipeline}
+                    </p>
                   </div>
-                </div>
 
-                <div className="flex items-center gap-3 pt-4 border-t border-gray-200/80">
-                  <a 
-                    href={project.links.code}
+                  <p className="text-sm leading-relaxed text-[#F3F4F4]/90 mb-7">
+                    {activeProject.description}
+                  </p>
+
+                  <div className="mb-8">
+                    <span className="block font-mono-label text-[10px] uppercase tracking-wider text-[#F3F4F4]/65 mb-2.5">
+                      Stack &amp; Tooling
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {activeProject.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2.5 py-1 font-mono-label text-[11px] border border-[#F3F4F4]/25 text-[#F3F4F4]/90"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <a
+                    href={activeProject.codeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 text-center px-4 py-2 bg-gray-900 hover:bg-black text-white rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2"
+                    className="w-full py-3 px-5 bg-[#F3F4F4] text-[#2C2C2C] hover:bg-[#853953] hover:text-[#F3F4F4] text-xs font-mono-label uppercase tracking-wider font-medium flex items-center justify-between transition-colors duration-200"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.313-1.807-1.313-1.807-1.073-.732.083-.718.083-.718 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                    </svg>
-                    <span>View on GitHub</span>
+                    <span>Inspect Repository on GitHub</span>
+                    <span aria-hidden="true">↗</span>
                   </a>
-
-                  <span className="px-3 py-2 bg-gray-100 text-gray-500 rounded-xl text-xs font-medium cursor-default">
-                    Open Source
-                  </span>
-                </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
-
-        {/* GitHub link */}
-        <div className="text-center mt-12">
-          <a
-            href="https://github.com/BoutebbakhChahrazed"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-full font-semibold text-xs transition-colors"
-          >
-            <span>Explore All Repositories on GitHub @BoutebbakhChahrazed</span>
-            <span>→</span>
-          </a>
+                </motion.article>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </section>

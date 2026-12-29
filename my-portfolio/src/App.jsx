@@ -1,16 +1,13 @@
-import { Header } from "./Pages/Header"
-
-/* particlesJS.load(@dom-id, @path-json, @callback (optional)); */
+import { MotionConfig } from "framer-motion";
+import { Header } from "./Pages/Header";
 
 function App() {
-
-
   return (
-    
-   <Header></Header>
-   
-   
-  )
+    <MotionConfig reducedMotion="user">
+      <div className="paper-grain" aria-hidden="true" />
+      <Header />
+    </MotionConfig>
+  );
 }
 
-export default App
+export default App;
